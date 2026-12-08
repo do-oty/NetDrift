@@ -8,6 +8,10 @@ It only reads the PuTTY log file (`latest.log`) after you disconnect, so it neve
 - When multiple people configure switches over console, it's easy to lose track of what port or VLAN was changed.
 - On Alcatel-Lucent AOS switches, if someone forgets `copy working certified`, the config resets on the next reboot.
 
+## Setup
+- Drop `putty.exe` into the folder.
+- Make sure Python 3 is installed on the laptop, or extract the Windows embeddable Python zip into a `python/` folder inside `NetDrift` so it runs without installing anything.
+
 ## How it works
 1. Run `switch_session.bat` and pick your device:
    - `A` for Alcatel-Lucent AOS (`no more`, `show running-directory`, `show configuration snapshot`)
