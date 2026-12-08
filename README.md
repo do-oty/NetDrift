@@ -22,5 +22,10 @@ It only reads the PuTTY log file (`latest.log`) after you disconnect, so it neve
 
 It only uses Python's standard library (`difflib`, `re`, `csv`, `pathlib`, `os`, `sys`, `datetime`), so there are no third-party packages (`pip`) to install.
 
+## Notes / caveats
+- Baselines are saved by hostname (`baselines/<hostname>.cfg`), so renaming a switch starts a new baseline (and two switches with the same default name like `console` would overwrite each other).
+- On Cisco IOS / OmniStack, make sure you're in enable mode (`#`) before pasting `show running-config`.
+- If you copy or highlight text after running `switch_session.bat`, it will overwrite the clipboard—paste the commands before copying anything else (or use `Shift + Insert` if PuTTY right-click opens a menu).
+
 ## Sample output
 ![NetDrift Sample Output](assets/sample_output.png)
