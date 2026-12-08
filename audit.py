@@ -84,25 +84,21 @@ def detect_os_and_hostname(lines: list[str]) -> tuple[str, str]:
             m = re.match(r'^\s*system name\s+"?([A-Za-z0-9._-]+)"?\s*$', line)
             if m:
                 hostname = m.group(1)
-                break
         if not hostname:
             for line in lines:
                 m = re.match(r"^([A-Za-z0-9._-]+)(?:->|#)\s*(?:show|no\s+more)", line)
                 if m:
                     hostname = m.group(1)
-                    break
     elif os_type == "Cisco-IOS":
         for line in lines:
             m = re.match(r"^\s*hostname\s+([A-Za-z0-9._-]+)\s*$", line)
             if m:
                 hostname = m.group(1)
-                break
         if not hostname:
             for line in lines:
                 m = re.match(r"^([A-Za-z0-9._-]+)[#>]\s*(?:show|terminal)", line)
                 if m:
                     hostname = m.group(1)
-                    break
 
     if not hostname:
         hostname = "unknown_switch"
