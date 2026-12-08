@@ -1,0 +1,13 @@
+# Ignore third-party / portable binaries
+putty.exe
+python/
+
+# Ignore live switch logs, baselines, and local audit receipts
+latest.log
+*.log
+baselines/
+audit_history.csv
+
+# Python cache
+__pycache__/
+*.py[cod]
