@@ -20,7 +20,7 @@ It only reads the PuTTY log file (`latest.log`) after you disconnect, so it neve
 2. Connect in PuTTY, right-click to paste the commands, then close PuTTY.
 3. `audit.py` cleans up the PuTTY log, checks if AOS flash is out of sync, diffs the config against `baselines/<hostname>.cfg`, and logs a line to `audit_history.csv`.
 
-It only uses Python's standard library (`difflib`, `re`, `csv`, `pathlib`, `os`, `sys`, `datetime`), so there's nothing extra to install.
+It only uses Python's standard library (`difflib`, `re`, `csv`, `pathlib`, `os`, `sys`, `datetime`), so there are no third-party packages (`pip`) to install.
 
 ## Sample output
 ![NetDrift Sample Output](assets/sample_output.png)
