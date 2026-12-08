@@ -1,42 +1,27 @@
 # NetDrift
 
-A portable, strictly **read-only** post-session CLI log auditor, unsaved-flash validator, and rolling configuration diff utility built for **Alcatel-Lucent AOS (OmniSwitch)**, **Alcatel OmniStack (LS 6224 / 6200)**, and **Cisco IOS** switches and routers.
+A small, portable Python + batch utility I built during my IT internship to check for configuration changes on switches and routers after a PuTTY session.
 
-## Why NetDrift?
-- **Zero external dependencies:** Uses **Python standard library only** (`csv`, `difflib`, `os`, `re`, `sys`, `datetime`, `pathlib`)—no `pip install`, no `pyserial`, no external `git` binary required.
-- **Portable for locked-down / borrowed laptops:** Runs from a single folder (`NetDrift\`), optionally bundling an embedded Windows Python runtime (`python\`) and `putty.exe`.
-- **Zero-risk on live hardware:** Never sends configuration writes, never stores credentials, and never performs automated rollbacks. All auditing happens offline on the captured PuTTY session log (`latest.log`).
+It works offline on the saved PuTTY session log (`latest.log`), so it never sends write commands to live devices and doesn't need `pip` or admin rights to run on shared laptops.
 
-## Folder Layout
-```text
-NetDrift/
-├── switch_session.bat   # OS menu, clipboard prep, PuTTY launcher, auto-audit trigger
-├── audit.py             # Log cleaner, OS/hostname detector, flash checker, diff engine
-├── putty.exe            # Portable PuTTY binary (not tracked in git)
-├── python/              # Optional portable Python embeddable runtime (not tracked in git)
-├── baselines/           # Auto-created <hostname>.cfg rolling snapshots
-└── audit_history.csv    # 1-line audit receipt per session
-```
+## What it does
+- Launches PuTTY with session logging (`latest.log`) and copies the read-only show commands to your clipboard:
+  - `[A]` **Alcatel-Lucent AOS:** `no more`, `show running-directory`, `show configuration snapshot`
+  - `[C]` **Cisco IOS:** `terminal length 0`, `show running-config`
+  - `[O]` **Alcatel OmniStack (LS 6224 / 6200):** `terminal datadump`, `show running-config`
+- Cleans up ANSI escape codes, PuTTY headers, and `--More--` pagination lines from `latest.log`.
+- Detects the OS and hostname automatically.
+- On Alcatel AOS, checks `show running-directory` and warns if flash isn't synced (`CERTIFY NEEDED` / `NOT SYNCHRONIZED`).
+- Compares the config against `baselines/<hostname>.cfg` using Python's built-in `difflib`, prints a colored diff in the terminal, updates the baseline, and logs a summary line to `audit_history.csv`.
 
-## Quick Start (Windows)
-1. Place portable `putty.exe` in the `NetDrift\` folder.
-2. Ensure Python 3 is available in `PATH`, **or** extract the official Windows embeddable Python zip into `NetDrift\python\`.
-3. Double-click `switch_session.bat` and select your device OS:
-   - **`[A]` Alcatel-Lucent AOS:** Copies `no more`, `show running-directory`, `show configuration snapshot`
-   - **`[C]` Cisco IOS:** Copies `terminal length 0`, `show running-config`
-   - **`[O]` Alcatel OmniStack (LS 6224 / 6200):** Copies `terminal datadump`, `show running-config`
-4. Connect to your switch in PuTTY (`putty.exe -sessionlog latest.log`).
-5. **Right-click inside PuTTY** to paste the read-only dump commands, wait for the prompt to return, and close PuTTY.
-6. `switch_session.bat` automatically runs `audit.py latest.log` and displays the report.
+## Files
+- `switch_session.bat` — menu, clipboard helper, PuTTY launcher, and runs the audit when PuTTY closes
+- `audit.py` — log parser, flash check, and diff script (Python standard library only)
+- `putty.exe` — drop your own portable PuTTY here (ignored by git)
+- `python/` — optional portable Windows Python embeddable folder if Python isn't installed on the laptop (ignored by git)
 
-You can also run the auditor manually on any saved log:
-```cmd
-python audit.py latest.log
-```
-
-## How `audit.py` Works
-1. **`clean_log`:** Normalizes `\r\n` / bare `\r` overwrite artifacts, strips ANSI escape sequences and backspaces, and removes PuTTY log headers and `--More--` pagination prompts.
-2. **`detect_os_and_hostname`:** Auto-detects `Alcatel-AOS` vs. `Cisco-IOS` (including OmniStack) and extracts the hostname (`system name`, `hostname`, or CLI prompt fallback).
-3. **`check_flash_sync`:** On Alcatel AOS, inspects `show running-directory` output and raises a red alert if `CERTIFY NEEDED` or `NOT SYNCHRONIZED` (`working != certified`) is detected.
-4. **`extract_config_body`:** Slices the active configuration block from the last valid dump command—skipping earlier failed attempts (e.g. `% Unrecognized command`) and stopping cleanly at `end` or the returning CLI prompt (`<host>#`, `<host>(config)#`, `<host>->`).
-5. **`diff_and_update_baseline`:** Compares the extracted config against `baselines/<hostname>.cfg` using `difflib.unified_diff` with ANSI colors (`+` green, `-` red, `@@` yellow), updates the baseline, and appends a receipt to `audit_history.csv`.
+## How to use
+1. Put `putty.exe` in the folder (and optionally Python in `python/` if the laptop doesn't have Python in `PATH`).
+2. Double-click `switch_session.bat` and pick `A`, `C`, or `O`.
+3. Connect to the device in PuTTY, right-click to paste the read-only commands, then close PuTTY.
+4. Check the terminal window for the diff (or run `python audit.py latest.log` manually).
